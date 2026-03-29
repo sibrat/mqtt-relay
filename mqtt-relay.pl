@@ -3,15 +3,16 @@ use warnings;
 use strict;
 use autodie;
 use Net::MQTT::Simple;
+##### Configuration Variables ########
+my $mqttHost = 'mqtt.host.com';
+my $mqttUser = '';
+my $mqttPwd = '';
+my $mqttRoot = 'some/topic/#';
 
-my $mqttHost = 'mqtt.onemesh.ru';
-my $mqttUser = 'onemeshd';
-my $mqttPwd = 'onecat';
-my $mqttRoot = 'msh/RU/NSK/#';
-
-my $myHost = 'mqtt.lan';
-my $myUser = 'testuser';
-my $myPwd = 'testpasswd';
+my $myHost = 'local-mqtt-server.lan';
+my $myUser = 'localUser';
+my $myPwd = 'testPasswd';
+######################################
 
 $ENV{MQTT_SIMPLE_ALLOW_INSECURE_LOGIN} = 1;
 
@@ -22,12 +23,13 @@ if($mqttUser and $mqttPwd) {
 
 my $myMQTT = Net::MQTT::Simple->new($myHost);
 if($myUser and $myPwd) {
-    $myMQTT->login($myUser, $myPwd);
+    login($myUser, $myPwd);
 }
 
 $mqtt->run($mqttRoot, sub {
     my ($topic, $message) = @_;
-    print "Topic: $topic - $message\n";
+#    print "Topic: $topic - $message\n";
     $myMQTT->retain($topic => $message);
 });
 $mqtt->disconnect();
+$myMQTT->disconnect();
